@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cyber-Minimalist Game HUD &amp; 9-Slice UI Kit v1.0 — Interactive Preview</title>
+  <style>
+    :root {
+      --bg-page: #050a10;
+      --bg-surface: #0b1521;
+      --border: #2de2e6;
+      --border-dim: #176b78;
+      --accent: #00f5d4;
+      --text: #e6f9fc;
+      --muted: #8fb4c2;
+      --panel-img: url("./assets/cyan/2x/ui/panel_window.png");
+      --card-img: url("./assets/cyan/2x/ui/panel_card.png");
+      --dialog-img: url("./assets/cyan/2x/ui/panel_dialogue.png");
+      --btn-pri-n: url("./assets/cyan/2x/ui/btn_primary_normal.png");
+      --btn-pri-h: url("./assets/cyan/2x/ui/btn_primary_hover.png");
+      --btn-pri-p: url("./assets/cyan/2x/ui/btn_primary_pressed.png");
+      --btn-pri-d: url("./assets/cyan/2x/ui/btn_primary_disabled.png");
+      --btn-sec-n: url("./assets/cyan/2x/ui/btn_secondary_normal.png");
+      --btn-sec-h: url("./assets/cyan/2x/ui/btn_secondary_hover.png");
+      --btn-sec-p: url("./assets/cyan/2x/ui/btn_secondary_pressed.png");
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(0, 245, 212, 0.08), transparent 40%),
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+        var(--bg-page);
+      background-size: 100% 100%, 32px 32px, 32px 32px, auto;
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+      padding-bottom: 20px; border-bottom: 1px solid var(--border-dim); margin-bottom: 28px;
+    }
+    h1 { margin: 0; font-size: 1.55rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .palette-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .palette-btn {
+      background: var(--bg-surface); color: var(--text); border: 1px solid var(--border-dim);
+      padding: 8px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; border-radius: 4px;
+    }
+    .palette-btn.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px; margin-bottom: 24px; }
+    .cyber-card {
+      border-style: solid; border-width: 14px;
+      border-image-source: var(--card-img); border-image-slice: 28 fill; border-image-repeat: stretch;
+      padding: 10px 12px;
+    }
+    .cyber-panel-live {
+      border-style: solid; border-width: 24px 20px 20px 20px;
+      border-image-source: var(--panel-img); border-image-slice: 48 40 40 40 fill; border-image-repeat: stretch;
+      padding: 8px 10px; overflow: hidden;
+    }
+    .cyber-dialogue {
+      border-style: solid; border-width: 16px 20px;
+      border-image-source: var(--dialog-img); border-image-slice: 32 40 32 40 fill; border-image-repeat: stretch;
+      padding: 6px 10px; font-size: 0.9rem;
+    }
+    h2 { margin: 0 0 12px; font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+    .cbtn {
+      min-width: 152px; height: 44px; background: transparent; color: var(--text);
+      font-weight: 700; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase;
+      border-style: solid; border-width: 12px 14px; border-image-slice: 24 28 24 28 fill; border-image-repeat: stretch;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0 14px;
+    }
+    .cbtn-pri { border-image-source: var(--btn-pri-n); }
+    .cbtn-pri:hover { border-image-source: var(--btn-pri-h); }
+    .cbtn-pri:active { border-image-source: var(--btn-pri-p); }
+    .cbtn-pri:disabled { border-image-source: var(--btn-pri-d); opacity: 0.7; cursor: not-allowed; }
+    .cbtn-sec { border-image-source: var(--btn-sec-n); }
+    .cbtn-sec:hover { border-image-source: var(--btn-sec-h); }
+    .cbtn-sec:active { border-image-source: var(--btn-sec-p); }
+    .ctrl-list { display: grid; gap: 12px; }
+    .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.9rem; }
+    .img-btn { background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; }
+    .bar-stack { display: grid; gap: 12px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .bar-box { position: relative; width: 100%; height: 26px; }
+    .bar-frame-img { width: 100%; height: 26px; display: block; }
+    .bar-fill-wrap { position: absolute; left: 6px; top: 5px; right: 6px; bottom: 5px; overflow: hidden; }
+    .bar-fill-img { height: 100%; display: block; transition: width 150ms ease; }
+    .slider-wrap { position: relative; width: 220px; height: 28px; display: flex; align-items: center; }
+    .slider-track-img { width: 100%; height: 14px; display: block; }
+    .slider-thumb-img { position: absolute; top: 1px; width: 22px; height: 26px; pointer-events: none; transform: translateX(-50%); }
+    .slider-input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; margin: 0; }
+    .resizer-controls { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; font-size: 0.85rem; }
+    .resizer-stage { min-height: 220px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.3); border: 1px dashed var(--border-dim); padding: 14px; overflow: auto; }
+    .icon-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .search-box {
+      background: #060d15; border: 1px solid var(--border-dim); color: var(--text);
+      padding: 8px 12px; border-radius: 4px; min-width: 220px; font-size: 0.9rem;
+    }
+    .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+    .icon-cell {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 8px 4px; cursor: pointer; background: rgba(0,0,0,0.22); border-radius: 4px;
+    }
+    .slot-box { position: relative; width: 64px; height: 64px; display: grid; place-items: center; }
+    .slot-bg { position: absolute; inset: 0; width: 64px; height: 64px; }
+    .slot-icon { position: relative; width: 36px; height: 36px; z-index: 1; }
+    .icon-name { font-size: 0.74rem; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+    pre {
+      background: #04090e; border: 1px solid var(--border-dim); padding: 12px; border-radius: 4px;
+      overflow-x: auto; font-size: 0.8rem; color: var(--text); margin: 0;
+    }
+    .snippet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .mini-btn {
+      background: var(--bg-surface); color: var(--accent); border: 1px solid var(--border);
+      padding: 5px 10px; font-size: 0.78rem; border-radius: 4px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Cyber-Minimalist Game HUD &amp; 9-Slice UI Kit</h1>
+        <div class="sub">v1.0 Live Asset Preview &bull; 4 Themes &bull; 25 UI Components &bull; 32 Vector Icons &bull; SVG + 1x/2x/4x PNG</div>
+      </div>
+      <div class="palette-bar" id="paletteBar"></div>
+    </header>
+
+    <div class="grid">
+      <section class="cyber-card">
+        <h2>Multi-State Buttons (9-Slice)</h2>
+        <div class="btn-row">
+          <button class="cbtn cbtn-pri" type="button" id="actionBtn">Deploy Squad</button>
+          <button class="cbtn cbtn-sec" type="button" id="scanBtn">Scan Sector</button>
+          <button class="cbtn cbtn-pri" type="button" disabled>Locked</button>
+        </div>
+        <div class="cyber-dialogue" id="dialogPreview">
+          <strong>COMMS //</strong> <span id="dialogMsg">Click any button, toggle, or inventory slot to inspect live asset states.</span>
+        </div>
+      </section>
+
+      <section class="cyber-card">
+        <h2>HUD Bars &amp; Interactive Controls</h2>
+        <div class="bar-stack">
+          <div>
+            <div class="bar-label"><span>Hull Integrity</span><span id="hpVal">78%</span></div>
+            <div class="bar-box">
+              <img class="bar-frame-img" data-ui="bar_frame" alt="HP bar frame">
+              <div class="bar-fill-wrap"><img class="bar-fill-img" data-ui="bar_fill_danger" id="hpFill" style="width:78%" alt="HP fill"></div>
+            </div>
+          </div>
+          <div>
+            <div class="bar-label"><span>Shield Capacitor</span><span id="shVal">64%</span></div>
+            <div class="bar-box">
+              <img class="bar-frame-img" data-ui="bar_frame" alt="Shield bar frame">
+              <div class="bar-fill-wrap"><img class="bar-fill-img" data-ui="bar_fill_primary" id="shFill" style="width:64%" alt="Shield fill"></div>
+            </div>
+          </div>
+          <div class="ctrl-list">
+            <div class="ctrl-row">
+              <span>Auto-Target Assist</span>
+              <button class="img-btn" type="button" id="toggleBtn" aria-label="Toggle switch"><img id="toggleImg" width="56" height="28" alt="Toggle"></button>
+            </div>
+            <div class="ctrl-row">
+              <span>Show Tactical Grid</span>
+              <button class="img-btn" type="button" id="checkBtn" aria-label="Checkbox"><img id="checkImg" width="28" height="28" alt="Checkbox"></button>
+            </div>
+            <div class="ctrl-row">
+              <span>Power Allocation</span>
+              <div class="slider-wrap">
+                <img class="slider-track-img" data-ui="slider_track" alt="Slider track">
+                <img class="slider-thumb-img" data-ui="slider_thumb" id="sliderThumb" style="left:64%" alt="Slider thumb">
+                <input class="slider-input" id="powerSlider" type="range" min="10" max="100" value="64" aria-label="Power allocation">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="cyber-card">
+        <h2>Live 9-Slice Window Stretch</h2>
+        <div class="resizer-controls">
+          <label>Width: <span id="wOut">340</span>px <input id="wRange" type="range" min="180" max="460" value="340"></label>
+          <label>Height: <span id="hOut">160</span>px <input id="hRange" type="range" min="110" max="260" value="160"></label>
+        </div>
+        <div class="resizer-stage">
+          <div class="cyber-panel-live" id="stretchPanel" style="width:340px;height:160px;">
+            <strong style="font-size:0.82rem;letter-spacing:0.06em;">MISSION BRIEFING</strong>
+            <p style="font-size:0.84rem;margin:8px 0 0;color:var(--muted);">
+              Corners stay razor-sharp at any resolution while straight edge spans stretch cleanly.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="cyber-card">
+        <div class="snippet-head">
+          <h2 style="margin:0;">Godot 4 StyleBoxTexture Snippet</h2>
+          <button class="mini-btn" type="button" id="copyBtn">Copy Snippet</button>
+        </div>
+        <pre id="snippetBox"></pre>
+      </section>
+    </div>
+
+    <section class="cyber-card">
+      <div class="icon-toolbar">
+        <h2 style="margin:0;">32 Vector Icons (Click Any Slot)</h2>
+        <input class="search-box" id="iconSearch" type="search" placeholder="Filter icons (e.g. sword, radar, coin)...">
+      </div>
+      <div class="icon-grid" id="iconGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    const THEMES = {
+      cyan:     { label: "Neon Cyan",      border: "#2DE2E6", dim: "#176B78", accent: "#00F5D4", text: "#E6F9FC" },
+      amber:    { label: "Amber Tactical", border: "#F59E0B", dim: "#7C4D0B", accent: "#FBBF24", text: "#FEF3C7" },
+      crimson:  { label: "Crimson Alert",  border: "#FF2E63", dim: "#7A1833", accent: "#FF5C8A", text: "#FFE8EF" },
+      phosphor: { label: "Phosphor Green", border: "#22C55E", dim: "#146634", accent: "#4ADE80", text: "#ECFDF5" }
+    };
+    const ICONS = [
+      "sword","shield","heart","bolt","skull","crosshair","ammo","medkit",
+      "settings","play","pause","sound_on","sound_off","home","close","check",
+      "backpack","coin","gem","key","lock","unlock","map_pin","compass",
+      "terminal","chip","wifi","battery","radar","rocket","star","trophy"
+    ];
+
+    let palette = "cyan";
+    let toggleOn = true;
+    let checkOn = true;
+    let selectedIcon = "sword";
+    let searchTerm = "";
+
+    const uiPath = (name) => `./assets/${palette}/2x/ui/${name}.png`;
+    const iconPath = (name) => `./assets/${palette}/2x/icons/${name}.png`;
+
+    function renderPaletteButtons() {
+      const bar = document.getElementById("paletteBar");
+      bar.innerHTML = "";
+      for (const [key, info] of Object.entries(THEMES)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "palette-btn" + (key === palette ? " active" : "");
+        btn.setAttribute("data-palette-btn", key);
+        btn.innerHTML = `<span class="swatch" style="background:${info.accent}"></span>${info.label}`;
+        btn.onclick = () => { palette = key; applyPalette(); };
+        bar.appendChild(btn);
+      }
+    }
+
+    function renderIcons() {
+      const grid = document.getElementById("iconGrid");
+      grid.innerHTML = "";
+      const filtered = ICONS.filter(name => name.includes(searchTerm));
+      for (const name of filtered) {
+        const cell = document.createElement("div");
+        cell.className = "icon-cell";
+        cell.onclick = () => {
+          selectedIcon = name;
+          document.getElementById("dialogMsg").textContent = `Selected slot icon: ${name} (${palette} theme)`;
+          renderIcons();
+        };
+        const slotImg = document.createElement("img");
+        slotImg.className = "slot-bg";
+        slotImg.src = uiPath(name === selectedIcon ? "slot_inventory_selected" : "slot_inventory");
+        slotImg.alt = `${name} slot`;
+
+        const icImg = document.createElement("img");
+        icImg.className = "slot-icon";
+        icImg.src = iconPath(name);
+        icImg.alt = name;
+
+        const box = document.createElement("div");
+        box.className = "slot-box";
+        box.appendChild(slotImg);
+        box.appendChild(icImg);
+
+        const label = document.createElement("span");
+        label.className = "icon-name";
+        label.textContent = name;
+
+        cell.appendChild(box);
+        cell.appendChild(label);
+        grid.appendChild(cell);
+      }
+    }
+
+    function updateSnippet() {
+      document.getElementById("snippetBox").textContent =
+`[gd_resource type="StyleBoxTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/${palette}/2x/ui/panel_window.png" id="1"]
+
+[resource]
+texture = ExtResource("1")
+texture_margin_left = 40.0
+texture_margin_top = 48.0
+texture_margin_right = 40.0
+texture_margin_bottom = 40.0`;
+    }
+
+    function applyPalette() {
+      const t = THEMES[palette];
+      const root = document.documentElement.style;
+      root.setProperty("--border", t.border);
+      root.setProperty("--border-dim", t.dim);
+      root.setProperty("--accent", t.accent);
+      root.setProperty("--text", t.text);
+      root.setProperty("--panel-img", `url("${uiPath("panel_window")}")`);
+      root.setProperty("--card-img", `url("${uiPath("panel_card")}")`);
+      root.setProperty("--dialog-img", `url("${uiPath("panel_dialogue")}")`);
+      root.setProperty("--btn-pri-n", `url("${uiPath("btn_primary_normal")}")`);
+      root.setProperty("--btn-pri-h", `url("${uiPath("btn_primary_hover")}")`);
+      root.setProperty("--btn-pri-p", `url("${uiPath("btn_primary_pressed")}")`);
+      root.setProperty("--btn-pri-d", `url("${uiPath("btn_primary_disabled")}")`);
+      root.setProperty("--btn-sec-n", `url("${uiPath("btn_secondary_normal")}")`);
+      root.setProperty("--btn-sec-h", `url("${uiPath("btn_secondary_hover")}")`);
+      root.setProperty("--btn-sec-p", `url("${uiPath("btn_secondary_pressed")}")`);
+
+      document.querySelectorAll("img[data-ui]").forEach(img => {
+        img.src = uiPath(img.getAttribute("data-ui"));
+      });
+      document.getElementById("toggleImg").src = uiPath(toggleOn ? "toggle_on" : "toggle_off");
+      document.getElementById("checkImg").src = uiPath(checkOn ? "checkbox_on" : "checkbox_off");
+
+      renderPaletteButtons();
+      renderIcons();
+      updateSnippet();
+    }
+
+    document.getElementById("toggleBtn").onclick = () => {
+      toggleOn = !toggleOn;
+      document.getElementById("toggleImg").src = uiPath(toggleOn ? "toggle_on" : "toggle_off");
+      document.getElementById("dialogMsg").textContent = `Auto-Target Assist: ${toggleOn ? "ON" : "OFF"}`;
+    };
+    document.getElementById("checkBtn").onclick = () => {
+      checkOn = !checkOn;
+      document.getElementById("checkImg").src = uiPath(checkOn ? "checkbox_on" : "checkbox_off");
+      document.getElementById("dialogMsg").textContent = `Tactical Grid Overlay: ${checkOn ? "ENABLED" : "DISABLED"}`;
+    };
+    document.getElementById("powerSlider").oninput = (e) => {
+      const val = e.target.value;
+      document.getElementById("sliderThumb").style.left = val + "%";
+      document.getElementById("shFill").style.width = val + "%";
+      document.getElementById("shVal").textContent = val + "%";
+      const hp = Math.max(15, 110 - Math.round(val * 0.5));
+      document.getElementById("hpFill").style.width = hp + "%";
+      document.getElementById("hpVal").textContent = hp + "%";
+    };
+    document.getElementById("actionBtn").onclick = () => {
+      document.getElementById("dialogMsg").textContent = `Squad deployed using ${THEMES[palette].label} HUD theme.`;
+    };
+    document.getElementById("scanBtn").onclick = () => {
+      document.getElementById("dialogMsg").textContent = `Sector scan complete. 32 crisp icons online.`;
+    };
+    const updateStretch = () => {
+      const w = document.getElementById("wRange").value;
+      const h = document.getElementById("hRange").value;
+      document.getElementById("wOut").textContent = w;
+      document.getElementById("hOut").textContent = h;
+      const panel = document.getElementById("stretchPanel");
+      panel.style.width = w + "px";
+      panel.style.height = h + "px";
+    };
+    document.getElementById("wRange").oninput = updateStretch;
+    document.getElementById("hRange").oninput = updateStretch;
+    document.getElementById("iconSearch").oninput = (e) => {
+      searchTerm = e.target.value.trim().toLowerCase();
+      renderIcons();
+    };
+    document.getElementById("copyBtn").onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById("snippetBox").textContent);
+      document.getElementById("copyBtn").textContent = "Copied!";
+      setTimeout(() => { document.getElementById("copyBtn").textContent = "Copy Snippet"; }, 1200);
+    };
+
+    applyPalette();
+  </script>
+</body>
+</html>
